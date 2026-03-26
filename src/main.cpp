@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cmath>
 #include <stdio.h>
 #include <vector>
 #include <random>
@@ -130,6 +131,45 @@ void cleanScreen(uint8_t *buffer) {
     drawRectangle(0,0,0,buffer,0,monitorWidth-1,0,monitorHeight-1);
 }
 
+bool aabbColision(std::vector<float> posA, std::vector<float> sizeA, std::vector<float> posB, std::vector<float> sizeB) {
+    if (posA[0] <= posB[0] and posA[0] + sizeA[0] >= posB[0]) {
+        if (posA[1] <= posB[1] and posA[1] + sizeA[1] >= posB[1]) {
+            return true;
+        }
+        else if (posA[1] <= posB[1] + sizeB[1] and posA[1] + sizeA[1] >= posB[1] + sizeB[1]) {
+            return true;
+        }
+    }
+    else if (posA[0] <= posB[0] + sizeB[0] and posA[0] + sizeA[0] >= posB[0] + sizeB[0]) {
+        if (posA[1] <= posB[1] and posA[1] + sizeA[1] >= posB[1]) {
+            return true;
+        }
+        else if (posA[1] <= posB[1] + sizeB[1] and posA[1] + sizeA[1] >= posB[1] + sizeB[1]) {
+            return true;
+        }
+    }
+    else {
+        return false;
+    }
+}
+
+float absoluteValueFloat(float number) {
+    if (number < 0) {
+        number *= -1;
+    }
+    return number;
+}
+
+float absDistance(std::vector<float> objA, td::vector<float> objB) {
+
+}
+
+float to_powerOf(float number, int power) {
+    for (int i=0;i<power;i+=1) {
+        number *= number;
+    }
+}
+
 int absoluteValueInt(int number) {
     int newnumber = number;
     if (newnumber < 0) {
@@ -141,15 +181,17 @@ int absoluteValueInt(int number) {
 struct ctverec {
     std::vector<float> pos1;
     std::vector<float> size;
-    int x1;
-    int x2;
-    int y1;
-    int y2;
-    int red;
-    int blue;
-    int green;
-    int sizeX;
-    int sizeY;
+    int x1 = 0;
+    int x2 = 0;
+    int y1 = 0;
+    int y2 = 0;
+    int red = 0;
+    int blue = 0;
+    int green = 0;
+    int sizeX = 0;
+    int sizeY = 0;
+    float outerRad = 0;
+    std::vector<float> centre;
     std::vector<float> jehorychlost;
     std::vector<int> color;
     ctverec(std::vector<float> pos, std::vector<float> size, std::vector<int> colorRGB, std::vector<float> rychlost){
@@ -165,6 +207,8 @@ struct ctverec {
         this->y2 = int(this->size[1]+this->pos1[1]);
         this->sizeX = int(this->size[0]);
         this->sizeY = int(this->size[1]);
+        this->centre = {pos1[0] + size[0] / 2, pos1[1] + size[1] / 2};
+        this->outerRad = sqrt(to_powerOf(size[0], 2) + to_powerOf(size[1], 2));
     }
     void updatelocals() {
         x1 = int(pos1[0]);
@@ -187,7 +231,8 @@ struct ctverec {
         updatelocals();
         vykresliCtverec(framebuffer);
     }
-    void skakacka(uint8_t *framebuffer) {
+    void skakacka(uint8_t *framebuffer, std::vector<ctverec> kosticky) {
+
         if (pos1[0] < 0) {
             jehorychlost[0] *= -1;
             pos1[0] = 0;
